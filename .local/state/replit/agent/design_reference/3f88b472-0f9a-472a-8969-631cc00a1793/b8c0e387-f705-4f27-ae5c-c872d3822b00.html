@@ -1,0 +1,521 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BIA - Bio-energy Intelligence Application</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'forest': {
+                            50: '#f0f9e8',
+                            100: '#e1f2d1',
+                            200: '#c3e5a3',
+                            300: '#a4d875',
+                            400: '#87cb47',
+                            500: '#6abe19',
+                            600: '#4a7c59',
+                            700: '#2d5016',
+                            800: '#1a3009',
+                            900: '#0d1805'
+                        },
+                        'sage': {
+                            50: '#f4f6f2',
+                            100: '#e9ece5',
+                            200: '#d3d9cb',
+                            300: '#bdc6b1',
+                            400: '#a7b397',
+                            500: '#87a96b',
+                            600: '#6c875e',
+                            700: '#516551',
+                            800: '#364344',
+                            900: '#1b2137'
+                        },
+                        'gold': {
+                            400: '#fbbf24',
+                            500: '#d4af37',
+                            600: '#b7950b'
+                        }
+                    },
+                    fontFamily: {
+                        'inter': ['Inter', 'sans-serif']
+                    }
+                }
+            }
+        };
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-gray-50 font-inter">
+    <!-- @COMPONENT: MainLayout -->
+    <!-- Navigation Sidebar -->
+    <div class="flex h-screen">
+        <!-- @COMPONENT: Sidebar -->
+        <div class="w-64 bg-forest-700 text-white flex flex-col">
+            <div class="p-6 border-b border-forest-600">
+                <div class="flex items-center space-x-3">
+                    <img src="data:image/png;base64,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" alt="BIA Logo" class="w-10 h-10">
+                    <div>
+                        <h1 class="text-xl font-bold">BIA</h1>
+                        <p class="text-xs text-forest-200">Bio-energy Intelligence</p>
+                    </div>
+                </div>
+            </div>
+            
+            <nav class="flex-1 p-4">
+                <!-- @STATE: activeNav: string = 'dashboard' -->
+                <div class="space-y-2">
+                    <a href="#" data-nav="dashboard" class="flex items-center space-x-3 p-3 rounded-lg bg-forest-600 text-white transition-colors">
+                        <i class="fas fa-tachometer-alt"></i>
+                        <span>Dashboard</span>
+                    </a>
+                    <a href="#" data-nav="waste-log" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-forest-600 transition-colors">
+                        <i class="fas fa-plus-circle"></i>
+                        <span>Log Waste</span>
+                    </a>
+                    <a href="#" data-nav="calculator" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-forest-600 transition-colors">
+                        <i class="fas fa-calculator"></i>
+                        <span>Feasibility Calculator</span>
+                    </a>
+                    <a href="#" data-nav="analytics" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-forest-600 transition-colors">
+                        <i class="fas fa-chart-bar"></i>
+                        <span>Analytics</span>
+                    </a>
+                    <a href="#" data-nav="map" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-forest-600 transition-colors">
+                        <i class="fas fa-map"></i>
+                        <span>Map View</span>
+                    </a>
+                    <a href="#" data-nav="reports" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-forest-600 transition-colors">
+                        <i class="fas fa-file-export"></i>
+                        <span>Reports</span>
+                    </a>
+                </div>
+            </nav>
+            
+            <div class="p-4 border-t border-forest-600">
+                <div class="flex items-center space-x-3 p-3">
+                    <div class="w-8 h-8 bg-sage-500 rounded-full flex items-center justify-center">
+                        <i class="fas fa-user text-white text-sm"></i>
+                    </div>
+                    <div>
+                        <p class="text-sm font-medium" data-bind="user.name" data-mock="true">Mumbai Industries Ltd.</p>
+                        <p class="text-xs text-forest-200">Premium Account</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: Sidebar -->
+
+        <!-- Main Content Area -->
+        <div class="flex-1 flex flex-col overflow-hidden">
+            <!-- @COMPONENT: TopBar -->
+            <header class="bg-white border-b border-gray-200 px-6 py-4">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h2 class="text-2xl font-bold text-gray-900">Dashboard Overview</h2>
+                        <p class="text-sm text-gray-600">Track your waste-to-energy impact and feasibility</p>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <div class="relative">
+                            <input type="text" placeholder="Search..." class="pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-forest-500 focus:border-transparent">
+                            <i class="fas fa-search absolute left-3 top-3 text-gray-400"></i>
+                        </div>
+                        <button class="p-2 text-gray-400 hover:text-gray-600">
+                            <i class="fas fa-bell"></i>
+                        </button>
+                        <button class="p-2 text-gray-400 hover:text-gray-600">
+                            <i class="fas fa-cog"></i>
+                        </button>
+                    </div>
+                </div>
+            </header>
+            <!-- @END_COMPONENT: TopBar -->
+
+            <!-- Dashboard Content -->
+            <main class="flex-1 overflow-y-auto p-6">
+                <!-- Impact Summary Cards -->
+                <!-- @COMPONENT: ImpactCards -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="p-3 bg-forest-100 rounded-lg">
+                                <i class="fas fa-bolt text-forest-600 text-xl"></i>
+                            </div>
+                            <span class="text-xs font-medium text-green-600 bg-green-100 px-2 py-1 rounded-full">+12%</span>
+                        </div>
+                        <h3 class="text-2xl font-bold text-gray-900" data-bind="stats.totalEnergy" data-mock="true">12,450</h3>
+                        <p class="text-sm text-gray-600">kWh Generated</p>
+                    </div>
+
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="p-3 bg-sage-100 rounded-lg">
+                                <i class="fas fa-leaf text-sage-600 text-xl"></i>
+                            </div>
+                            <span class="text-xs font-medium text-green-600 bg-green-100 px-2 py-1 rounded-full">+8%</span>
+                        </div>
+                        <h3 class="text-2xl font-bold text-gray-900" data-bind="stats.co2Saved" data-mock="true">10.2</h3>
+                        <p class="text-sm text-gray-600">Tons CO₂ Saved</p>
+                    </div>
+
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="p-3 bg-gold-100 rounded-lg">
+                                <i class="fas fa-rupee-sign text-gold-600 text-xl"></i>
+                            </div>
+                            <span class="text-xs font-medium text-green-600 bg-green-100 px-2 py-1 rounded-full">ROI 3.2yr</span>
+                        </div>
+                        <h3 class="text-2xl font-bold text-gray-900" data-bind="stats.savings" data-mock="true">₹8,45,670</h3>
+                        <p class="text-sm text-gray-600">Cost Savings</p>
+                    </div>
+
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="p-3 bg-green-100 rounded-lg">
+                                <i class="fas fa-tree text-green-600 text-xl"></i>
+                            </div>
+                            <span class="text-xs font-medium text-green-600 bg-green-100 px-2 py-1 rounded-full">≈ 500 trees</span>
+                        </div>
+                        <h3 class="text-2xl font-bold text-gray-900" data-bind="stats.wasteProcessed" data-mock="true">156.8</h3>
+                        <p class="text-sm text-gray-600">Tons Waste Processed</p>
+                    </div>
+                </div>
+                <!-- @END_COMPONENT: ImpactCards -->
+
+                <!-- Main Dashboard Grid -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+                    <!-- Waste Logging Card -->
+                    <!-- @COMPONENT: WasteLogCard -->
+                    <div class="lg:col-span-1 bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+                        <div class="flex items-center justify-between mb-6">
+                            <h3 class="text-lg font-semibold text-gray-900">Quick Log Waste</h3>
+                            <i class="fas fa-plus-circle text-forest-500"></i>
+                        </div>
+                        
+                        <form class="space-y-4" data-implementation="Handle waste logging form submission">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Waste Type</label>
+                                <select class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-forest-500 focus:border-transparent" data-bind="form.wasteType">
+                                    <option value="organic" data-mock="true">Organic Waste</option>
+                                    <option value="agricultural" data-mock="true">Agricultural Waste</option>
+                                    <option value="industrial" data-mock="true">Industrial Waste</option>
+                                </select>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Daily Quantity (tons)</label>
+                                <input type="number" placeholder="Enter quantity" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-forest-500 focus:border-transparent" data-bind="form.quantity" data-mock="true" value="25.5">
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Location</label>
+                                <select class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-forest-500 focus:border-transparent" data-bind="form.city">
+                                    <option value="mumbai" selected data-mock="true">Mumbai, Maharashtra</option>
+                                    <option value="delhi" data-mock="true">New Delhi, Delhi</option>
+                                    <option value="bangalore" data-mock="true">Bangalore, Karnataka</option>
+                                    <option value="chennai" data-mock="true">Chennai, Tamil Nadu</option>
+                                </select>
+                            </div>
+                            
+                            <button type="submit" class="w-full bg-forest-600 text-white py-3 px-4 rounded-lg hover:bg-forest-700 transition-colors font-medium" data-event="click:handleWasteLog">
+                                Log Waste Entry
+                            </button>
+                        </form>
+                    </div>
+                    <!-- @END_COMPONENT: WasteLogCard -->
+
+                    <!-- Energy Generation Chart -->
+                    <!-- @COMPONENT: EnergyChart -->
+                    <div class="lg:col-span-2 bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+                        <div class="flex items-center justify-between mb-6">
+                            <h3 class="text-lg font-semibold text-gray-900">Energy Generation Trend</h3>
+                            <div class="flex space-x-2">
+                                <button class="px-3 py-1 text-sm bg-forest-100 text-forest-600 rounded-md">7D</button>
+                                <button class="px-3 py-1 text-sm bg-gray-100 text-gray-600 rounded-md">30D</button>
+                                <button class="px-3 py-1 text-sm bg-gray-100 text-gray-600 rounded-md">1Y</button>
+                            </div>
+                        </div>
+                        <div class="h-64">
+                            <canvas id="energyChart" data-implementation="Implement Chart.js line chart showing energy generation over time"></canvas>
+                        </div>
+                    </div>
+                    <!-- @END_COMPONENT: EnergyChart -->
+                </div>
+
+                <!-- Feasibility Calculator & Map -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                    <!-- Feasibility Calculator -->
+                    <!-- @COMPONENT: FeasibilityCalculator -->
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+                        <div class="flex items-center justify-between mb-6">
+                            <h3 class="text-lg font-semibold text-gray-900">Feasibility Calculator</h3>
+                            <i class="fas fa-calculator text-forest-500"></i>
+                        </div>
+                        
+                        <div class="space-y-4 mb-6">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">City Selection</label>
+                                <div class="relative">
+                                    <input type="text" placeholder="Search Indian cities..." class="w-full p-3 pl-10 border border-gray-300 rounded-lg focus:ring-2 focus:ring-forest-500 focus:border-transparent" data-implementation="Implement city search with autocomplete">
+                                    <i class="fas fa-search absolute left-3 top-3 text-gray-400"></i>
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Growth Rate (%)</label>
+                                <input type="range" min="0" max="20" value="5" class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer slider" data-bind="calculator.growthRate">
+                                <div class="flex justify-between text-xs text-gray-500 mt-1">
+                                    <span>0%</span>
+                                    <span class="font-medium text-forest-600" data-bind="calculator.growthRateDisplay" data-mock="true">5%</span>
+                                    <span>20%</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-gray-50 rounded-lg p-4 space-y-3">
+                            <div class="flex justify-between">
+                                <span class="text-sm text-gray-600">Energy Output:</span>
+                                <span class="text-sm font-medium" data-bind="calculator.energyOutput" data-mock="true">1,250 kWh/day</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-sm text-gray-600">Daily Cost:</span>
+                                <span class="text-sm font-medium" data-bind="calculator.dailyCost" data-mock="true">₹8,750/day</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-sm text-gray-600">ROI Period:</span>
+                                <span class="text-sm font-medium text-green-600" data-bind="calculator.roiPeriod" data-mock="true">3.2 years</span>
+                            </div>
+                        </div>
+                        
+                        <button class="w-full mt-4 bg-sage-600 text-white py-3 px-4 rounded-lg hover:bg-sage-700 transition-colors font-medium" data-event="click:calculateFeasibility">
+                            Update Calculations
+                        </button>
+                    </div>
+                    <!-- @END_COMPONENT: FeasibilityCalculator -->
+
+                    <!-- Interactive Map -->
+                    <!-- @COMPONENT: InteractiveMap -->
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+                        <div class="flex items-center justify-between mb-6">
+                            <h3 class="text-lg font-semibold text-gray-900">Project Location</h3>
+                            <i class="fas fa-map-marker-alt text-forest-500"></i>
+                        </div>
+                        <div id="map" class="h-64 rounded-lg" data-implementation="Implement Leaflet map with city markers and waste facility indicators"></div>
+                        <div class="mt-4 flex items-center justify-between text-sm">
+                            <div class="flex items-center space-x-2">
+                                <div class="w-3 h-3 bg-forest-500 rounded-full"></div>
+                                <span class="text-gray-600">Active Facilities</span>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <div class="w-3 h-3 bg-gold-500 rounded-full"></div>
+                                <span class="text-gray-600">Potential Sites</span>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- @END_COMPONENT: InteractiveMap -->
+                </div>
+
+                <!-- Recent Activities & AI Insights -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- Recent Activities -->
+                    <!-- @COMPONENT: RecentActivities -->
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+                        <div class="flex items-center justify-between mb-6">
+                            <h3 class="text-lg font-semibold text-gray-900">Recent Activities</h3>
+                            <a href="#" class="text-sm text-forest-600 hover:text-forest-700">View All</a>
+                        </div>
+                        
+                        <div class="space-y-4">
+                            <!-- @MAP: activities.map(activity => ( -->
+                            <div class="flex items-start space-x-4 p-3 bg-gray-50 rounded-lg" data-mock="true">
+                                <div class="w-8 h-8 bg-forest-100 rounded-full flex items-center justify-center flex-shrink-0">
+                                    <i class="fas fa-plus text-forest-600 text-sm"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <p class="text-sm font-medium text-gray-900">Organic waste logged</p>
+                                    <p class="text-xs text-gray-600">25.5 tons • Mumbai facility • 2 hours ago</p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-start space-x-4 p-3 bg-gray-50 rounded-lg" data-mock="true">
+                                <div class="w-8 h-8 bg-gold-100 rounded-full flex items-center justify-center flex-shrink-0">
+                                    <i class="fas fa-chart-line text-gold-600 text-sm"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <p class="text-sm font-medium text-gray-900">ROI calculation updated</p>
+                                    <p class="text-xs text-gray-600">New projection: 3.2 years • 4 hours ago</p>
+                                </div>
+                            </div>
+                            
+                            <div class="flex items-start space-x-4 p-3 bg-gray-50 rounded-lg" data-mock="true">
+                                <div class="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center flex-shrink-0">
+                                    <i class="fas fa-leaf text-green-600 text-sm"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <p class="text-sm font-medium text-gray-900">Environmental milestone</p>
+                                    <p class="text-xs text-gray-600">500 trees equivalent reached • 1 day ago</p>
+                                </div>
+                            </div>
+                            <!-- @END_MAP )) -->
+                        </div>
+                    </div>
+                    <!-- @END_COMPONENT: RecentActivities -->
+
+                    <!-- AI Insights -->
+                    <!-- @COMPONENT: AIInsights -->
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+                        <div class="flex items-center justify-between mb-6">
+                            <h3 class="text-lg font-semibold text-gray-900">AI-Powered Insights</h3>
+                            <div class="px-2 py-1 bg-gradient-to-r from-forest-500 to-sage-500 text-white text-xs rounded-full">
+                                AI
+                            </div>
+                        </div>
+                        
+                        <div class="space-y-4">
+                            <div class="p-4 bg-gradient-to-r from-forest-50 to-sage-50 rounded-lg border-l-4 border-forest-500" data-mock="true">
+                                <div class="flex items-start space-x-3">
+                                    <i class="fas fa-lightbulb text-forest-600 mt-1"></i>
+                                    <div>
+                                        <p class="text-sm font-medium text-gray-900">Optimization Opportunity</p>
+                                        <p class="text-xs text-gray-600 mt-1">Increase organic waste processing by 15% to achieve optimal energy output efficiency.</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="p-4 bg-gradient-to-r from-gold-50 to-yellow-50 rounded-lg border-l-4 border-gold-500" data-mock="true">
+                                <div class="flex items-start space-x-3">
+                                    <i class="fas fa-trend-up text-gold-600 mt-1"></i>
+                                    <div>
+                                        <p class="text-sm font-medium text-gray-900">Growth Prediction</p>
+                                        <p class="text-xs text-gray-600 mt-1">Based on current trends, expect 18% increase in energy generation next quarter.</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="p-4 bg-gradient-to-r from-green-50 to-emerald-50 rounded-lg border-l-4 border-green-500" data-mock="true">
+                                <div class="flex items-start space-x-3">
+                                    <i class="fas fa-award text-green-600 mt-1"></i>
+                                    <div>
+                                        <p class="text-sm font-medium text-gray-900">Impact Milestone</p>
+                                        <p class="text-xs text-gray-600 mt-1">Your contributions have generated ≈ 12,000 kWh and saved 10 tons CO₂ — equal to planting 500 trees 🌱</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- @END_COMPONENT: AIInsights -->
+                </div>
+            </main>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: MainLayout -->
+
+    <script>
+        (function() {
+            // TODO: Implement business logic, API calls, and state management
+            
+            // Initialize Chart.js for energy generation trend
+            const ctx = document.getElementById('energyChart');
+            if (ctx) {
+                new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                        datasets: [{
+                            label: 'Energy Generated (kWh)',
+                            data: [1200, 1350, 1180, 1420, 1380, 1150, 1300],
+                            borderColor: '#4A7C59',
+                            backgroundColor: 'rgba(74, 124, 89, 0.1)',
+                            tension: 0.4,
+                            fill: true
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                grid: {
+                                    color: 'rgba(0,0,0,0.1)'
+                                }
+                            },
+                            x: {
+                                grid: {
+                                    display: false
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+            
+            // Initialize Leaflet map
+            const mapElement = document.getElementById('map');
+            if (mapElement) {
+                const map = L.map('map').setView([19.0760, 72.8777], 10); // Mumbai coordinates
+                
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    attribution: '© OpenStreetMap contributors'
+                }).addTo(map);
+                
+                // Add marker for Mumbai facility
+                L.marker([19.0760, 72.8777])
+                    .addTo(map)
+                    .bindPopup('Mumbai Industrial Facility<br>Active waste-to-energy plant');
+                
+                // Add potential site markers
+                L.marker([19.1136, 72.8697])
+                    .addTo(map)
+                    .bindPopup('Potential Expansion Site<br>Suitable for agricultural waste processing');
+            }
+            
+            // Handle navigation clicks
+            document.querySelectorAll('[data-nav]').forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    // TODO: Implement navigation logic
+                    console.log('Navigate to:', this.dataset.nav);
+                    
+                    // Update active state
+                    document.querySelectorAll('[data-nav]').forEach(l => {
+                        l.classList.remove('bg-forest-600', 'text-white');
+                        l.classList.add('hover:bg-forest-600');
+                    });
+                    this.classList.add('bg-forest-600', 'text-white');
+                    this.classList.remove('hover:bg-forest-600');
+                });
+            });
+            
+            // Handle growth rate slider
+            const growthSlider = document.querySelector('[data-bind="calculator.growthRate"]');
+            const growthDisplay = document.querySelector('[data-bind="calculator.growthRateDisplay"]');
+            
+            if (growthSlider && growthDisplay) {
+                growthSlider.addEventListener('input', function() {
+                    growthDisplay.textContent = this.value + '%';
+                    // TODO: Update calculations based on growth rate
+                });
+            }
+            
+            // Form submission handlers
+            document.addEventListener('submit', function(e) {
+                e.preventDefault();
+                // TODO: Handle form submissions (waste logging, calculations, etc.)
+                console.log('Form submitted:', e.target);
+            });
+        })();
+    </script>
+</body>
+</html>
